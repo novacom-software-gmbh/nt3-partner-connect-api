@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: NovaTouch® Partner.Connect API
   description: REST API for NovaTouch® Partner.Connect POS system. Partners implementing this API create the server side, and NovaTouch POS systems will connect to the partner's server as clients.
-  version: 1.0.0
+  version: 1.1.0
   contact:
     name: NovaTouch® Partner.Connect Support
     email: partner-connect@novacom.at
@@ -14,6 +14,7 @@ servers:
     description: Partner's test server
 security:
   - basicAuth: []
+  - oauth2: []
 paths:
   /mediums:
     post:
@@ -55,6 +56,8 @@ paths:
                 $ref: '#/components/schemas/GetMediumsResponse'
         '400':
           description: Bad request
+        '401':
+          description: Missing, invalid or expired credentials or access token. With OAuth2, NovaTouch requests a new token and sends the request once more.
         '500':
           description: Internal server error
   /bookings:
@@ -348,6 +351,8 @@ paths:
                 $ref: '#/components/schemas/BookMediumResponse'
         '400':
           description: Bad request
+        '401':
+          description: Missing, invalid or expired credentials or access token. With OAuth2, NovaTouch requests a new token and sends the request once more.
         '500':
           description: Internal server error
 components:
@@ -356,6 +361,27 @@ components:
       type: http
       scheme: basic
       description: Basic authentication using username and password
+    oauth2:
+      type: oauth2
+      description: |
+        OAuth2 client credentials grant (RFC 6749, section 4.4). NovaTouch requests an access token from the
+        partner's token endpoint and sends it with every request as HTTP header `Authorization: Bearer <token>`.
+
+        Token request (`POST`, `Content-Type: application/x-www-form-urlencoded`):
+        - `grant_type=client_credentials`
+        - `scope` and `audience`: only sent when configured in NovaTouch
+        - client authentication: client id and secret as HTTP Basic header (default), or as form fields
+          `client_id` and `client_secret` in the body (configurable in NovaTouch)
+
+        Token response (JSON): `access_token` (required), `token_type` = `Bearer`, `expires_in` in seconds
+        (recommended; without it NovaTouch renews the token after 5 minutes).
+
+        NovaTouch keeps the token in memory and renews it shortly before it expires. Refresh tokens are not used.
+        The token URL below is an example; each partner's token URL is set in the NovaTouch partner parameters.
+      flows:
+        clientCredentials:
+          tokenUrl: https://api.example.com/oauth/token
+          scopes: {}
   schemas:
     StatusType:
       type: string
