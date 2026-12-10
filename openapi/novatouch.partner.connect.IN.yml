@@ -4,13 +4,20 @@ info:
   description: |
     Endpoints that partners call to push orders into NovaTouch.
 
-    Flow:
+    **Flow:**
     1. `POST /authorization/authorize` with the API key issued by novacom → authorization token (JWT).
+    
     2. `POST /booking/order` with `Authorization: Bearer <token>` → the order is stored and booked
        at `bookAt` (or as soon as possible when `bookAt` is not set).
 
     Every response body carries a `status` object. `statusType` 1 (OK) means success; otherwise
     `statusMessageType` gives the detailed reason.
+
+    **Headers:**
+    1. optional `traceparent` traceId and parentId in OpenTelemetry standard e.g. 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    
+    2. optional `x-debug-log` forces debug logging for this request
+    
   version: 1.1.0
   contact:
     name: NovaTouch® Partner.Connect
@@ -69,22 +76,10 @@ paths:
                 $ref: '#/components/schemas/AuthorizeResponse'
         '400':
           description: Bad request - invalid parameters
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizeResponse'
         '401':
           description: Unauthorized - invalid API key
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizeResponse'
         '500':
           description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizeResponse'
 
   # ============================================================================
   # BOOKING ENDPOINTS
@@ -117,22 +112,10 @@ paths:
                 $ref: '#/components/schemas/OrderResponse'
         '400':
           description: Bad request - invalid parameters
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OrderResponse'
         '401':
           description: Unauthorized - authorization token missing, invalid or expired
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OrderResponse'
         '500':
           description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OrderResponse'
 
 components:
   securitySchemes:
